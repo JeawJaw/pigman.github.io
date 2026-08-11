@@ -1,0 +1,311 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+    <title>Pigman MIDI Footswitch App</title>
+    <meta charset="UTF=8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="css/fontawesome.css">
+
+    <style type="text/css">
+        html 
+        { 
+          font-family: Helvetica; 
+          /* display: inline-block; 
+          margin: 0px auto;  */
+          
+          text-align: center;
+          align-content: center;
+          align-items: center;
+          background-color: #2c3e50;
+        }
+         body
+        {
+          margin-top: 10px;
+        }
+        #prgbar
+        {
+            width: 100%;
+        }
+        #firmware_bar,#system_bar,#prgbar
+        {
+            /* background-color:#f1f1f1; */
+            border-radius:25px
+        }
+        #firmware_bar,#system_bar
+        {
+            background-color:#10f37a;
+            width:0%;
+            height:25px;
+            
+        }
+        #firmware_file-input,#system_file-input,input
+        {
+            width:100%;
+            height:44px;
+            border-radius:4px;
+            margin:10px auto;
+            font-size:15px
+        }
+        #firmware_file-input, #system_file-input
+        {
+            padding:0;
+            border:1px solid #ddd;
+            line-height:44px;
+            text-align:left;
+            display:block;
+            cursor:pointer;
+            background-color: lightslategrey;
+            
+        }
+        input
+        {
+            background:#f1f1f1;
+            border:0;
+            padding:0 15px
+        }
+        
+
+    </style>
+
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark">
+        <a class="navbar-brand" href="main_page.html">
+            <div class="row ">
+                <div class="col-4">
+                    <img src="images/PIGManLogo.png" width="120" height="60" class="d-inline-block align-top" alt="">
+                </div>
+                <div class="col-8" style="vertical-align: middle; text-align: left;">
+                    <h2 id="app_name"><i class="fa fa-gear fa-1x fa-spin"></i>&nbsp;PMX Editor Version 1.0</h2>
+                </div>
+
+            </div>
+        </a>
+    </nav>
+    <div class=" jumbotron jumbotron-fluid  bg-dark ">
+        <div class="container">
+            <div class="form-group">
+                <input type="hidden" id="bank_no" name="bank_no"> 
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link active" id="firmware-tab" 
+                                data-bs-toggle="tab" 
+                                data-bs-target="#firmware_update" 
+                                type="button" role="tab" 
+                                aria-controls="firmware_update" 
+                                aria-selected="true"><strong>Firmware</strong></button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link" id="systemfile-tab" 
+                                data-bs-toggle="tab" 
+                                data-bs-target="#system_file_update" 
+                                type="button" 
+                                role="tab" 
+                                aria-controls="system_file_update" 
+                                aria-selected="false"><strong>System File</strong></button>
+                    </li>         
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane active" id="firmware_update" role="tabpanel" aria-labelledby="firmware-tab">
+                        <div class="card bg-secondary bg-gradient" style="width: 100%;">
+                            <div class="card-header">
+                                <h5 style="color: #ffffff;">Update Firmware</h5>
+                            </div>
+                            <form method='POST' action='#' enctype='multipart/form-data' id='upload_form'>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <input type='file' id="firmware_file" name='update_firmware' accept=".bin" class="form-control"  onchange="sub(this, 'firmware_file-input');" style='display:none'>
+                                            <label id='firmware_file-input' for='firmware_file'>Choose Firmware File...</label>
+                                        </div>
+                                        <div class="col-3">
+                                            <input type='submit' value='Update' class="btn btn-success bg-gradient">                                    
+                                        </div>
+                                        <div class="col-3">
+                                            <a href="main_page.html" class="btn btn-secondary bg-gradient" 
+                                            style="width:100%;height:44px;border-radius:4px;margin:10px auto;font-size:15px">Back</a>
+                                        </div>  
+                                    </div>
+                                    <div class="row">
+                                        <div id='firmware_prg' class="col-4" style="text-align: left;">Update Progress :</div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div id='prgbar' class="bg-gradient bg-light"><div id='firmware_bar' class="bg-gradient" aria-describedby="firmware_help"></div></div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <small id="firmware_help" class="form-text text-danger">don't turn off during update firmware.</small>
+                                        </div>
+                                    </div>
+                            
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane" id="system_file_update" role="tabpanel" aria-labelledby="systemfile-tab">
+                        <div class="card bg-secondary bg-gradient" style="width: 100%;">
+                            <div class="card-header">
+                                <h5 style="color: #ffffff;">Update System File</h5>
+                            </div>
+                            <form method='POST' action='#' enctype='multipart/form-data' id='upload_system_file_form'>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <input type='file' id="system_file" name='update_system' accept=".bin" class="form-control"  onchange="sub(this,'system_file-input');"  
+                                            style='display:none'>
+                                            <label id='system_file-input' for='system_file'>Choose System File...</label>
+                                        </div>
+                                        <div class="col-3">
+                                            <input type='submit' value='Update' class="btn btn-success bg-gradient">                                    
+                                        </div>
+                                        <div class="col-3">
+                                            <a href="main_page.html" class="btn btn-secondary bg-gradient" 
+                                            style="width:100%;height:44px;border-radius:4px;margin:10px auto;font-size:15px">Back</a>
+                                        </div>  
+                                    </div>
+                                    <div class="row">
+                                        <div id='system_prg' class="col-4" style="text-align: left;">Update Progress :</div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div id='prgbar' class="bg-gradient bg-light"><div id='system_bar' class="bg-gradient" aria-describedby="system_file_help"></div></div>
+                                        </div> 
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <small id="system_file_help" class="form-text text-danger">don't turn off during update system file.</small>
+                                        </div>
+                                    </div>
+                            
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+            </div>
+        </div>
+    </div>
+    <script>
+        function sub(obj, lbl_id)
+        {
+            var fileName = obj.value.split('\\');
+            //var fileName = obj.value;
+            document.getElementById(lbl_id).innerHTML = '     '+ fileName[fileName.length-1];
+        };
+
+        // $('form').submit(function(e)
+        $('#upload_form').submit(function(e)
+        {
+            e.preventDefault();
+                var form = $('#upload_form')[0];
+                var data = new FormData(form);
+                $.ajax(
+                {
+                    url: '/update',
+                    type: 'POST',
+                    data: data,
+                    contentType: false,
+                    processData:false,
+                    xhr: function() 
+                    {
+                        var xhr = new window.XMLHttpRequest();
+                        xhr.upload.addEventListener('progress', function(evt) 
+                        {
+                            if (evt.lengthComputable) 
+                            {
+                                var per = evt.loaded / evt.total;
+                                $('#firmware_prg').html('Update Progress: ' + Math.round(per*100) + '%');
+                                $('#firmware_bar').css('width',Math.round(per*100) + '%');
+                            }
+                        }, false);
+                        return xhr;
+                    },
+                    success:function(d, s) 
+                    {
+                        console.log('success!') 
+                        alert('Update Firmware Success');
+                    },
+                    error: function (a, b, c) 
+                    {
+                        //alert('Update Firmware Error');
+                    }
+                });
+       });
+
+       $('#upload_system_file_form').submit(function(e)
+        {
+            e.preventDefault();
+                var form = $('#upload_system_file_form')[0];
+                var data = new FormData(form);
+                $.ajax(
+                {
+                    url: '/update_system',
+                    type: 'POST',
+                    data: data,
+                    contentType: false,
+                    processData:false,
+                    xhr: function() 
+                    {
+                        var xhr = new window.XMLHttpRequest();
+                        xhr.upload.addEventListener('progress', function(evt) 
+                        {
+                            if (evt.lengthComputable) 
+                            {
+                                var per = evt.loaded / evt.total;
+                                $('#system_prg').html('Update Progress: ' + Math.round(per*100) + '%');
+                                $('#system_bar').css('width',Math.round(per*100) + '%');
+                            }
+                        }, false);
+                        return xhr;
+                    },
+                    success:function(d, s) 
+                    {
+                        console.log('success!') 
+                        alert('Update System File Success');
+                    },
+                    error: function (a, b, c) 
+                    {
+                        //alert('Update Firmware Error');
+                    }
+                });
+        });
+
+        function back_redirect()
+        {
+            var bank_no = document.getElementById("bank_no").value;
+            let url = "main_page.html?bank_no=" + bank_no;
+            window.location = url;
+        }
+
+        function initial_page()
+        {
+            const searchParams = new URLSearchParams(window.location.search);
+    
+            if(searchParams.has("bank_no"))
+            {
+                var bank_no = searchParams.get("bank_no");
+
+                document.getElementById("bank_no").value = bank_no;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", initial_page);
+       </script>
+</body>
+<footer class="bg-dark bg-gradient" style="color:lightsteelblue">
+    <strong>Copyright &copy; 2024 <a href="https://www.facebook.com/PigmanPedal" target="_blank">PIGMan Pedal</a>.</strong>
+            All rights reserved. <b>Version</b> 1.0
+  </footer>
+</html>
+

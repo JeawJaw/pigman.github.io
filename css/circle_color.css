@@ -1,0 +1,72 @@
+    .dot_red 
+      {
+            height: 25px;
+            width: 25px;
+            background-color: #FF0000;
+            border-radius: 50%;
+            display:inline-block;
+        }
+      .dot_purple 
+      {
+            height: 25px;
+            width: 25px;
+            background-color: #7b34ff;
+            border-radius: 50%;
+            display:inline-block;
+      }
+      .dot_yellow 
+      {
+            height: 25px;
+            width: 25px;
+            background-color: #fcf80b;
+            border-radius: 50%;
+            display:inline-block;
+      }
+      .dot_green 
+      {
+            height: 25px;
+            width: 25px;
+            background-color: #07fa64;
+            border-radius: 50%;
+            display:inline-block;
+      }
+      .dot_blue 
+      {
+            height: 25px;
+            width: 25px;
+            background-color: #0059ff;
+            border-radius: 50%;
+            display:inline-block;
+      }
+      .dot_pink 
+      {
+            height: 25px;
+            width: 25px;
+            background-color: #ff72ec;
+            border-radius: 50%;
+            display:inline-block;
+      }
+      .dot_lightblue 
+      {
+            height: 25px;
+            width: 25px;
+            background-color: #15e4ff;
+            border-radius: 50%;
+            display:inline-block;
+      }
+      .dot_orange 
+      {
+            height: 25px;
+            width: 25px;
+            background-color: #ffab2c;
+            border-radius: 50%;
+            display:inline-block;
+      }
+      .dot_white 
+      {
+            height: 25px;
+            width: 25px;
+            background-color: #ebebeb;
+            border-radius: 50%;
+            display:inline-block;
+      }
